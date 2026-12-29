@@ -260,6 +260,6 @@ See the [SQL Server guide](04_Documentation/SQL_SERVER_GUIDE.md) and [SQL Server
 - [x] Four-page Power BI report built and visually reviewed
 - [x] Dashboard screenshots and Python EDA chart previews published
 - [x] Fresh repository created with a clean history (GitHub noreply author); legacy repository retained separately as a `PRIVATE`, `ARCHIVED` backup
-- [ ] Complete final review and approve public release
+- [x] Public release completed (repository is live and public)
 
-> This is a fresh repository with a clean commit history initialized from the curated source release and remains **private** pending final review and owner approval. The legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a **private, archived** backup. See the [project status](docs/PROJECT_STATUS.md) and [data publishing policy](docs/DATA_POLICY.md). Raw CSVs, the Python virtual environment, PBIX, PDF exports, and machine-specific helper artifacts are excluded from the curated source release.
+> This curated source release is **publicly published** with a clean Git history. The legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a **private, archived** backup. See the [project status](docs/PROJECT_STATUS.md) and [data publishing policy](docs/DATA_POLICY.md). Raw CSVs, the Python virtual environment, PBIX, PDF exports, and machine-specific helper artifacts remain excluded from the repository.

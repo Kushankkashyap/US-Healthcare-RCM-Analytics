@@ -23,10 +23,10 @@ The public-facing repository should contain code, notebooks, SQL scripts, docume
 - `05_Validation/gemini_file_inventory.json`: machine-specific inventory artifact.
 - `backup files/`: old notebook backup.
 
-## Before making the repository public
+## Post-publication status and ongoing checks
 
-1. This is a fresh repository with a clean history (no legacy pre-scrub objects). The legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a `PRIVATE`, `ARCHIVED` backup. Complete final review before changing visibility to public.
-2. Review the full reachable history for secrets, PHI, credentials, account IDs, or connection strings.
-3. Run the published generator and validator from a clean environment if full reproducibility is required.
+1. Publication is **complete** — this is a fresh, public repository with a clean Git history (no legacy pre-scrub objects). The legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a `PRIVATE`, `ARCHIVED` backup.
+2. Continue reviewing any future commits for secrets, PHI, credentials, account IDs, or connection strings.
+3. Run the published generator and validator from a clean environment whenever data or transformation logic changes.
 4. Keep only the reviewed JPG page previews in Git; the PBIX and full PDF remain local.
-5. Update the README with the final public demo links and portfolio URL.
+5. Update the README with final portfolio URL and live demo links as needed.

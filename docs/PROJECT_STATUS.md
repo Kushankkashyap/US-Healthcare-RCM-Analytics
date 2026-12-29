@@ -32,7 +32,7 @@ Last reviewed: 29 December 2026
 | Power BI report | Four pages built; model and screenshots inspected; slicer synchronization still needs Desktop UI confirmation |
 | GitHub current tree | Curated notebooks, scripts, SQL, documentation, validation evidence, four dashboard previews and five EDA chart assets committed; current notebook outputs are path-scrubbed |
 | Git history hygiene | Fresh repository with a clean Git history, initialized from a curated and path-scrubbed source release using the GitHub `noreply` email; no legacy repository commits are included, and the legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a `PRIVATE`, `ARCHIVED` backup |
-| Public release, portfolio and LinkedIn | Pending final review and owner approval; repository remains `PRIVATE` until approved |
+| Public release, portfolio and LinkedIn | **LIVE / PUBLISHED** (repository is public; portfolio website and LinkedIn updates may follow separately) |
 
 SQL Server runtime evidence: `05_Validation/SQL_SERVER_RUNTIME_VALIDATION.md`.
 
@@ -74,7 +74,5 @@ The repository is curated rather than a full data dump. The approximately 394 MB
 2. Verify the Power BI Year, Payer and Specialty slicer synchronization directly in Power BI Desktop.
 3. Reconfirm live Snowflake RAW, STAGING and ANALYTICS objects and KPI outputs.
 4. Sync the local project folder with the current GitHub `main` without overwriting ignored local data, PBIX/PDF or backups.
-5. Keep this fresh repository `PRIVATE` until final review and owner approval; the legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a `PRIVATE`, `ARCHIVED` backup.
-6. Complete final security review and approve public release.
 
-Do not declare the project fully closed until the remaining index, Power BI, Snowflake and GitHub release checks are resolved.
+The public repository release is complete; do not declare all technical follow-ups closed until the remaining index, Power BI, Snowflake and local-sync items are resolved.
