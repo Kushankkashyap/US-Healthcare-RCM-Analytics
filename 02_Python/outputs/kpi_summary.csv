@@ -1,0 +1,42 @@
+category,kpi_name,value,unit,source_grain
+Revenue,Total Claims,128316.0,count,fact_claims
+Revenue,Total Billed Charges,81300483.01,USD,fact_claims
+Revenue,Total Allowed Amount,30349570.65,USD,fact_claims
+Revenue,Insurance Paid (Gross),23502963.03,USD,fact_claims
+Revenue,Patient Paid (Gross),5575808.97,USD,fact_claims
+Revenue,Total Payments (Gross),29078772.0,USD,fact_claims
+Revenue,Net Collections,28832824.21,USD,fact_claims
+Revenue,Net Collection Rate,75.14,percent,fact_claims
+Revenue,Outstanding AR (Cut-off),2433006.33,USD,fact_claims
+Revenue,Patient Responsibility (AR Transfer),6926989.67,USD,fact_claims
+Denials,Payer-Adjudicated Claims,123762.0,count,fact_claims (payer_adjudicated_flag=1)
+Denials,Initial Denial Rate (Claim Level),15.24,percent,fact_claims (payer_adjudicated_flag=1)
+Denials,Final Denial Rate (Claim Level),6.91,percent,fact_claims (payer_adjudicated_flag=1)
+Operations,Payer Payment Rate,97.21,percent,fact_claims (payer_adjudicated_flag=1)
+Operations,Clean Claim Rate,73.71,percent,fact_claims (payer_adjudicated_flag=1)
+Operations,First Pass Acceptance Rate,95.14,percent,fact_claims (submitted non-self-pay)
+Operations,Claim Rejection Rate,4.86,percent,fact_claims (submitted non-self-pay)
+Operations,Average Days to Submit,5.33,days,fact_claims (non-self-pay)
+Operations,Average Days to Adjudicate,18.47,days,fact_claims (non-self-pay)
+Operations,Average Days to Pay,25.64,days,fact_claims (non-self-pay)
+Operations,Claims Pending Adjudication,276.0,count,"fact_claims (non-self-pay, unadjudicated)"
+Revenue,Denial Write-off Leakage (Expected Allowed),2363078.47,USD,fact_denials (Written Off)
+Revenue,Patient Write-off Leakage (Bad Debt + Small Bal),1223335.12,USD,fact_adjustments
+Revenue,Total Revenue Leakage,3586413.59,USD,fact_denials + fact_adjustments
+Denials,Total Denial Records (All Sequences),24797.0,count,fact_denials
+Denials,Initial Denial Amount (denial_sequence=1),12953767.95,USD,fact_denials (denial_sequence=1)
+Denials,Preventable Denial Rate,96.4,percent,fact_denials (denial_sequence=1)
+Denials,Denial Recovery Rate,38.22,percent,fact_denials (denial_sequence=1)
+Appeals,Appeals Filed,13086.0,count,fact_appeals
+Appeals,Appeals Pending Review (Excluded from Success Rate),529.0,count,fact_appeals
+Appeals,Appeals Decided (Overturned + Upheld),12557.0,count,fact_appeals
+Appeals,Appeal Rate (Distinct Denials / Eligible),77.11,percent,fact_appeals / fact_denials
+Appeals,Appeal Success Rate (Overturned / Decided),29.27,percent,fact_appeals (decided only)
+Appeals,Total Appeal Recovered Amount,867872.8,USD,fact_appeals
+Operations,Work Queue Backlog,2634.0,count,fact_work_queue (backlog_flag=1)
+AR Snapshot (2026-03-31),Ending Total AR (Positive Balances),2433159.01,USD,fact_ar_snapshots (2026-03-31)
+AR Snapshot (2026-03-31),Ending Insurance AR,2291957.33,USD,fact_ar_snapshots (2026-03-31)
+AR Snapshot (2026-03-31),Ending Patient AR,141201.68,USD,fact_ar_snapshots (2026-03-31)
+AR Snapshot (2026-03-31),Open Positive-AR Claims,5727.0,count,fact_ar_snapshots (2026-03-31)
+AR Snapshot (2026-03-31),120+ Days AR,1848062.51,USD,fact_ar_snapshots (2026-03-31)
+AR Snapshot (2026-03-31),Days in AR (90-day avg daily charges),328.54,days,fact_ar_snapshots / fact_claims

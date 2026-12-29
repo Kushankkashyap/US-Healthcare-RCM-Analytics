@@ -1,0 +1,28 @@
+check_group,table_name,check_name,metric_value,expected_value,status,notes
+Row Counts,All 33 CSV tables,Match _row_counts.csv manifest,33/33 matched,33/33 matched,PASS,"Total verified rows: 4,252,280"
+Primary Key Uniqueness,dim_patient,Unique & non-null patient_id,"0 duplicates, 0 nulls","0 duplicates, 0 nulls",PASS,"Rows: 26,000; Unique keys: 26,000"
+Primary Key Uniqueness,fact_encounters,Unique & non-null encounter_id,"0 duplicates, 0 nulls","0 duplicates, 0 nulls",PASS,"Rows: 140,000; Unique keys: 140,000"
+Primary Key Uniqueness,fact_claims,Unique & non-null claim_id,"0 duplicates, 0 nulls","0 duplicates, 0 nulls",PASS,"Rows: 128,316; Unique keys: 128,316"
+Primary Key Uniqueness,fact_claim_service_lines,Unique & non-null service_line_id,"0 duplicates, 0 nulls","0 duplicates, 0 nulls",PASS,"Rows: 242,986; Unique keys: 242,986"
+Primary Key Uniqueness,fact_denials,Unique & non-null denial_id,"0 duplicates, 0 nulls","0 duplicates, 0 nulls",PASS,"Rows: 24,797; Unique keys: 24,797"
+Primary Key Uniqueness,fact_appeals,Unique & non-null appeal_id,"0 duplicates, 0 nulls","0 duplicates, 0 nulls",PASS,"Rows: 13,086; Unique keys: 13,086"
+Primary Key Uniqueness,fact_payment_allocations,Unique & non-null allocation_id,"0 duplicates, 0 nulls","0 duplicates, 0 nulls",PASS,"Rows: 456,332; Unique keys: 456,332"
+Null Profiling,dim_patient,Unexpected nulls check,0 unexpected null columns,0 unexpected null columns,PASS,0 expected business-null columns preserved as-is
+Null Profiling,fact_encounters,Unexpected nulls check,0 unexpected null columns,0 unexpected null columns,PASS,0 expected business-null columns preserved as-is
+Null Profiling,fact_claims,Unexpected nulls check,0 unexpected null columns,0 unexpected null columns,PASS,14 expected business-null columns preserved as-is
+Null Profiling,fact_claim_service_lines,Unexpected nulls check,0 unexpected null columns,0 unexpected null columns,PASS,2 expected business-null columns preserved as-is
+Null Profiling,fact_denials,Unexpected nulls check,0 unexpected null columns,0 unexpected null columns,PASS,3 expected business-null columns preserved as-is
+Null Profiling,fact_appeals,Unexpected nulls check,0 unexpected null columns,0 unexpected null columns,PASS,2 expected business-null columns preserved as-is
+Null Profiling,fact_payment_allocations,Unexpected nulls check,0 unexpected null columns,0 unexpected null columns,PASS,2 expected business-null columns preserved as-is
+Null Profiling,fact_payment_allocations,Mutual exclusivity of remittance_id & patient_payment_id,0 violations,0 violations,PASS,"Preserved 2,921 valid negative reversal/refund rows"
+Foreign Key Integrity,fact_claims -> dim_patient,No orphan patient_id,0 orphans,0 orphans,PASS,"Checked 128,316 child rows"
+Foreign Key Integrity,fact_claims -> dim_payer,No orphan payer_id,0 orphans,0 orphans,PASS,"Checked 128,316 child rows"
+Foreign Key Integrity,fact_claim_service_lines -> fact_claims,No orphan claim_id,0 orphans,0 orphans,PASS,"Checked 242,986 child rows"
+Foreign Key Integrity,fact_denials -> fact_claim_service_lines,No orphan service_line_id,0 orphans,0 orphans,PASS,"Checked 24,797 child rows"
+Foreign Key Integrity,fact_appeals -> fact_denials,No orphan denial_id,0 orphans,0 orphans,PASS,"Checked 13,086 child rows"
+Date Logic,fact_encounters & fact_claims,encounter_date <= claim_created_date,0 violations,0 violations,PASS,Chronological charge-capture order check
+Date Logic,fact_claims,claim_created_date <= first_submission_date,0 violations,0 violations,PASS,Evaluated on claims with non-null first_submission_date
+Date Logic,Core fact tables,No dates after 2026-03-31,0 violations,0 violations,PASS,Checked 17 date columns across 6 tables
+Financial Reconciliation,fact_claim_service_lines vs fact_claims,Billed amount tie-out,$0.00 diff (0 claim mismatches),$0.00 diff (0 mismatches),PASS,"Claim total: $81,300,483.01; Line total: $81,300,483.01"
+Financial Reconciliation,fact_payment_allocations vs fact_claims,Net collections tie-out,$0.00 diff (0 claim mismatches),$0.00 diff (0 mismatches),PASS,"Claim net: $28,832,824.21; Allocation net: $28,832,824.21"
+Domain Rule Check,fact_patient_responsibility,Confirmed as AR transfer (not cash),"$5,577,413.46 net transfers",Excluded from cash collections,PASS,"189,370 transfer rows documented separately from fact_payment_allocations"

@@ -1,0 +1,41 @@
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.ipynb_checkpoints/
+
+# Generated source dataset (large; regenerate locally when needed)
+01_Source_Data/
+*.zip
+
+# Power BI binaries and PDF exports can contain model details or report content
+*.pbix
+*.pbit
+*.pdf
+
+# Local backups and temporary files
+backup files/
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+~$*
+
+# Machine-specific generated inventory/context artifacts
+05_Validation/gemini_file_inventory.json
+02_Python/build_gemini_context_report.py
+
+# Secrets and local environment configuration
+.env
+.env.*
+!.env.example
+secrets/
+
+# Common build outputs
+build/
+dist/

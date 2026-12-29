@@ -1,0 +1,15 @@
+# Core data analysis
+pandas>=2.2
+numpy>=1.26
+
+# Notebook 01: exploration and statistical profiling
+scipy>=1.11
+statsmodels>=0.14
+
+# EDA and visualization
+matplotlib>=3.8
+seaborn>=0.13
+
+# Notebook environment
+jupyterlab>=4.0
+ipykernel>=6.29
