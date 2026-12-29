@@ -25,7 +25,7 @@ The public-facing repository should contain code, notebooks, SQL scripts, docume
 
 ## Before making the repository public
 
-1. The main branch history has been rewritten and scanned; confirm GitHub no longer serves the old unreferenced notebook commit SHAs before public release.
+1. This is a fresh repository with a clean history (no legacy pre-scrub objects). The legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a `PRIVATE`, `ARCHIVED` backup. Complete final review before changing visibility to public.
 2. Review the full reachable history for secrets, PHI, credentials, account IDs, or connection strings.
 3. Run the published generator and validator from a clean environment if full reproducibility is required.
 4. Keep only the reviewed JPG page previews in Git; the PBIX and full PDF remain local.

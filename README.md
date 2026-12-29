@@ -259,7 +259,7 @@ See the [SQL Server guide](04_Documentation/SQL_SERVER_GUIDE.md) and [SQL Server
 - [ ] Complete remaining 46 of 67 nonclustered indexes when adequate memory is available
 - [x] Four-page Power BI report built and visually reviewed
 - [x] Dashboard screenshots and Python EDA chart previews published
-- [x] Fresh repository created with a clean initial commit (GitHub noreply author); legacy repository retained separately as a `PRIVATE`, `ARCHIVED` backup
+- [x] Fresh repository created with a clean history (GitHub noreply author); legacy repository retained separately as a `PRIVATE`, `ARCHIVED` backup
 - [ ] Complete final review and approve public release
 
-> This is a fresh repository initialized from the curated source release with a clean initial commit and remains **private** pending final review and owner approval. The legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a **private, archived** backup. See the [project status](docs/PROJECT_STATUS.md) and [data publishing policy](docs/DATA_POLICY.md). Raw CSVs, the Python virtual environment, PBIX, PDF exports, and machine-specific helper artifacts are excluded from the curated source release.
+> This is a fresh repository with a clean commit history initialized from the curated source release and remains **private** pending final review and owner approval. The legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a **private, archived** backup. See the [project status](docs/PROJECT_STATUS.md) and [data publishing policy](docs/DATA_POLICY.md). Raw CSVs, the Python virtual environment, PBIX, PDF exports, and machine-specific helper artifacts are excluded from the curated source release.

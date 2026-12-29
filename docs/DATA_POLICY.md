@@ -31,7 +31,7 @@ This project uses generated synthetic US healthcare RCM data. The project method
 
 ## Git history status
 
-This repository is a fresh repository initialized from the curated, path-scrubbed source release with a clean single initial commit (`6b0a91cf7f5b37d8a57d4a3f13edbbdeca6bb38e`) authored using the owner's GitHub `noreply` email. It contains no legacy commit history or unreferenced pre-scrub objects. The legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a **private, archived** backup.
+This repository is a fresh repository initialized from the curated, path-scrubbed source release with a clean two-commit history (initial release `6b0a91cf7f5b37d8a57d4a3f13edbbdeca6bb38e`, documentation polish `2f89623`) authored using the owner's GitHub `noreply` email. It contains no legacy commit history or unreferenced pre-scrub objects. The legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a **private, archived** backup.
 
 ## Before making the repository public
 
