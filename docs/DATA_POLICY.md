@@ -31,11 +31,11 @@ This project uses generated synthetic US healthcare RCM data. The project method
 
 ## Git history status
 
-The main branch history has been rewritten, and a scan of all reachable commits now returns zero matches for the old local Windows project path and the Notebook 01 interpreter path. However, GitHub's API still resolves the old unreferenced notebook-add commit SHAs. These old commits are no longer on any branch or tag, but the repository must remain private until GitHub purges those unreferenced objects or GitHub Support confirms removal. This is local machine information, not a credential or PHI.
+This repository is a fresh repository initialized from the curated, path-scrubbed source release with a clean single initial commit (`6b0a91cf7f5b37d8a57d4a3f13edbbdeca6bb38e`) authored using the owner's GitHub `noreply` email. It contains no legacy commit history or unreferenced pre-scrub objects. The legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a **private, archived** backup.
 
 ## Before making the repository public
 
-1. Confirm GitHub no longer serves the old unreferenced pre-scrub commit SHAs. GitHub's published policy says Support does not remove non-sensitive data, so a Support request may not be eligible for this local-path exposure; use the support portal to ask for a review rather than assuming it will be purged.
+1. Complete final review of the clean release commit and repository visibility settings before publishing (no legacy pre-scrub SHAs are part of this fresh repository).
 2. Confirm that no source CSVs, PBIX connection metadata, PHI, credentials, or private account details are present.
 3. Re-run the generator/validator in a clean environment if full reproducibility is required.
 4. Check GitHub file sizes and repository footprint.
