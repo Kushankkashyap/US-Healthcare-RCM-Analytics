@@ -31,7 +31,7 @@ Last reviewed: 29 December 2026
 | SQL Server indexes | Partial: 21/67 nonclustered indexes created; 46 pending due local memory pressure |
 | Power BI report | Four pages built; model and screenshots inspected; slicer synchronization still needs Desktop UI confirmation |
 | GitHub current tree | Curated notebooks, scripts, SQL, documentation, validation evidence, four dashboard previews and five EDA chart assets committed; current notebook outputs are path-scrubbed |
-| Git history hygiene | Fresh repository initialized with a clean three-commit history (`6b0a91c`, `2f89623`, `b87c77c`) using the GitHub `noreply` email; legacy repository (`US-Healthcare-RCM-Analytics-Archive`) retained separately as a `PRIVATE`, `ARCHIVED` backup |
+| Git history hygiene | Fresh repository with a clean Git history, initialized from a curated and path-scrubbed source release using the GitHub `noreply` email; no legacy repository commits are included, and the legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a `PRIVATE`, `ARCHIVED` backup |
 | Public release, portfolio and LinkedIn | Pending final review and owner approval; repository remains `PRIVATE` until approved |
 
 SQL Server runtime evidence: `05_Validation/SQL_SERVER_RUNTIME_VALIDATION.md`.
