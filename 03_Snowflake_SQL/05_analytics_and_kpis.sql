@@ -2,7 +2,7 @@ USE WAREHOUSE COMPUTE_WH;
 USE DATABASE US_HEALTHCARE_DW;
 USE SCHEMA ANALYTICS;
 
--- 1. Payer Performance View (self-pay excluded from payer denial rates)
+-- 1. Payer Performance View (self-pay claims excluded from payer-level analysis)
 CREATE OR REPLACE VIEW US_HEALTHCARE_DW.ANALYTICS.VW_PAYER_PERFORMANCE AS
 SELECT
     p.PAYER_ID,
@@ -30,7 +30,7 @@ JOIN US_HEALTHCARE_DW.RAW.DIM_PAYER p
 WHERE c.IS_SELF_PAY_FLAG = 0
 GROUP BY p.PAYER_ID, p.PAYER_NAME, p.PAYER_TYPE, p.PAYER_GROUP;
 
--- 2. Top Denial Codes View (DENIAL_SEQUENCE = 1 avoids double-counting re-denials)
+-- 2. Denial Code Summary View (DENIAL_SEQUENCE = 1 avoids double-counting re-denials)
 CREATE OR REPLACE VIEW US_HEALTHCARE_DW.ANALYTICS.VW_DENIAL_SUMMARY AS
 SELECT
     DENIAL_CODE,
@@ -90,3 +90,203 @@ SELECT
 FROM claim_kpis c
 CROSS JOIN appeal_kpis a
 CROSS JOIN denial_kpis d;
+
+-- 5. Monthly Denial Trend using LAG()
+-- Grain: One row per service month
+-- Purpose: Track monthly denial rates, MoM changes and initial denied dollars
+
+WITH monthly_claim_kpis AS (
+    SELECT
+        DATE_TRUNC('MONTH', SERVICE_DATE)::DATE AS SERVICE_MONTH,
+
+        SUM(PAYER_ADJUDICATED_FLAG) AS ADJUDICATED_CLAIMS,
+
+        SUM(
+            CASE
+                WHEN PAYER_ADJUDICATED_FLAG = 1
+                THEN INITIAL_DENIAL_FLAG
+                ELSE 0
+            END
+        ) AS INITIALLY_DENIED_CLAIMS,
+
+        SUM(
+            CASE
+                WHEN PAYER_ADJUDICATED_FLAG = 1
+                THEN FINAL_DENIAL_FLAG
+                ELSE 0
+            END
+        ) AS FINALLY_DENIED_CLAIMS
+
+    FROM US_HEALTHCARE_DW.STAGING.STG_CLAIMS
+    WHERE IS_SELF_PAY_FLAG = 0
+    GROUP BY 1
+),
+
+monthly_denial_dollars AS (
+    SELECT
+        DATE_TRUNC('MONTH', c.SERVICE_DATE)::DATE AS SERVICE_MONTH,
+
+        COUNT(d.DENIAL_ID) AS INITIAL_DENIAL_LINES,
+
+        ROUND(SUM(d.DENIED_AMOUNT), 2) AS INITIAL_DENIED_DOLLARS
+
+    FROM US_HEALTHCARE_DW.STAGING.STG_DENIALS d
+
+    INNER JOIN US_HEALTHCARE_DW.STAGING.STG_CLAIMS c
+        ON d.CLAIM_ID = c.CLAIM_ID
+
+    WHERE d.DENIAL_SEQUENCE = 1
+      AND c.IS_SELF_PAY_FLAG = 0
+
+    GROUP BY 1
+),
+
+monthly_metrics AS (
+    SELECT
+        c.SERVICE_MONTH,
+        c.ADJUDICATED_CLAIMS,
+        c.INITIALLY_DENIED_CLAIMS,
+        c.FINALLY_DENIED_CLAIMS,
+
+        ROUND(
+            100.0 * c.INITIALLY_DENIED_CLAIMS
+            / NULLIF(c.ADJUDICATED_CLAIMS, 0),
+            2
+        ) AS INITIAL_DENIAL_RATE_PCT,
+
+        ROUND(
+            100.0 * c.FINALLY_DENIED_CLAIMS
+            / NULLIF(c.ADJUDICATED_CLAIMS, 0),
+            2
+        ) AS FINAL_DENIAL_RATE_PCT,
+
+        COALESCE(d.INITIAL_DENIAL_LINES, 0) AS INITIAL_DENIAL_LINES,
+        COALESCE(d.INITIAL_DENIED_DOLLARS, 0) AS INITIAL_DENIED_DOLLARS
+
+    FROM monthly_claim_kpis c
+
+    LEFT JOIN monthly_denial_dollars d
+        ON c.SERVICE_MONTH = d.SERVICE_MONTH
+),
+
+lagged_metrics AS (
+    SELECT
+        *,
+
+        LAG(SERVICE_MONTH) OVER (
+            ORDER BY SERVICE_MONTH
+        ) AS PRIOR_SERVICE_MONTH,
+
+        LAG(INITIAL_DENIAL_RATE_PCT) OVER (
+            ORDER BY SERVICE_MONTH
+        ) AS PRIOR_INITIAL_DENIAL_RATE_PCT,
+
+        LAG(FINAL_DENIAL_RATE_PCT) OVER (
+            ORDER BY SERVICE_MONTH
+        ) AS PRIOR_FINAL_DENIAL_RATE_PCT,
+
+        LAG(INITIAL_DENIED_DOLLARS) OVER (
+            ORDER BY SERVICE_MONTH
+        ) AS PRIOR_INITIAL_DENIED_DOLLARS
+
+    FROM monthly_metrics
+)
+
+SELECT
+    SERVICE_MONTH,
+    ADJUDICATED_CLAIMS,
+    INITIALLY_DENIED_CLAIMS,
+    FINALLY_DENIED_CLAIMS,
+
+    INITIAL_DENIAL_RATE_PCT,
+    FINAL_DENIAL_RATE_PCT,
+
+    PRIOR_INITIAL_DENIAL_RATE_PCT,
+    PRIOR_FINAL_DENIAL_RATE_PCT,
+
+    CASE
+        WHEN DATEDIFF(
+            MONTH,
+            PRIOR_SERVICE_MONTH,
+            SERVICE_MONTH
+        ) = 1
+        THEN ROUND(
+            INITIAL_DENIAL_RATE_PCT
+            - PRIOR_INITIAL_DENIAL_RATE_PCT,
+            2
+        )
+    END AS INITIAL_DENIAL_MOM_CHANGE_PP,
+
+    CASE
+        WHEN DATEDIFF(
+            MONTH,
+            PRIOR_SERVICE_MONTH,
+            SERVICE_MONTH
+        ) = 1
+        THEN ROUND(
+            FINAL_DENIAL_RATE_PCT
+            - PRIOR_FINAL_DENIAL_RATE_PCT,
+            2
+        )
+    END AS FINAL_DENIAL_MOM_CHANGE_PP,
+
+    INITIAL_DENIAL_LINES,
+    INITIAL_DENIED_DOLLARS,
+    PRIOR_INITIAL_DENIED_DOLLARS
+
+FROM lagged_metrics
+ORDER BY SERVICE_MONTH;
+
+-- 6. Payer-wise Share of Initial Denied Dollars
+-- Grain: One row per payer
+-- Purpose: Identify payers contributing most to initial denied dollars
+
+WITH payer_denials AS (
+    SELECT
+        p.PAYER_ID,
+        p.PAYER_NAME,
+
+        COUNT(d.DENIAL_ID) AS INITIAL_DENIAL_LINES,
+
+        ROUND(SUM(d.DENIED_AMOUNT), 2)
+            AS INITIAL_DENIED_DOLLARS
+
+    FROM US_HEALTHCARE_DW.STAGING.STG_DENIALS d
+
+    INNER JOIN US_HEALTHCARE_DW.STAGING.STG_CLAIMS c
+        ON d.CLAIM_ID = c.CLAIM_ID
+
+    INNER JOIN US_HEALTHCARE_DW.RAW.DIM_PAYER p
+        ON c.PAYER_ID = p.PAYER_ID
+
+    WHERE d.DENIAL_SEQUENCE = 1
+
+    GROUP BY
+        p.PAYER_ID,
+        p.PAYER_NAME
+)
+
+SELECT
+    PAYER_ID,
+    PAYER_NAME,
+    INITIAL_DENIAL_LINES,
+    INITIAL_DENIED_DOLLARS,
+
+    ROUND(
+        SUM(INITIAL_DENIED_DOLLARS) OVER (),
+        2
+    ) AS TOTAL_INITIAL_DENIED_DOLLARS,
+
+    ROUND(
+        100.0 * INITIAL_DENIED_DOLLARS
+        / NULLIF(SUM(INITIAL_DENIED_DOLLARS) OVER (), 0),
+        2
+    ) AS SHARE_OF_INITIAL_DENIED_DOLLARS_PCT,
+
+    RANK() OVER (
+        ORDER BY INITIAL_DENIED_DOLLARS DESC
+    ) AS DENIED_DOLLAR_RANK
+
+FROM payer_denials
+
+ORDER BY INITIAL_DENIED_DOLLARS DESC;

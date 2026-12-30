@@ -31,13 +31,13 @@ This project uses generated synthetic US healthcare RCM data. The project method
 
 ## Git history status
 
-This repository is a fresh repository with a clean Git history, initialized from a curated and path-scrubbed source release using the owner's GitHub `noreply` email; no legacy repository commits or unreferenced pre-scrub objects are included. The legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a **private, archived** backup.
+The active repository (`US-Healthcare-RCM-Analytics`) is a fresh **public** repository with a clean Git history, initialized from a curated and path-scrubbed source release using the owner's GitHub `noreply` email; no legacy repository commits or unreferenced pre-scrub objects are included. The legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a **private, archived** backup because its rewritten history still had legacy pre-scrub SHAs resolvable via GitHub's API.
 
 ## Ongoing post-publication controls
 
 The curated repository is now **public**. Continue enforcing these rules on every future update:
 
-1. Maintain clean Git history and visibility settings (no legacy pre-scrub SHAs are part of this repository).
+1. Maintain clean Git history and visibility settings (no legacy pre-scrub SHAs are part of this fresh repository).
 2. Confirm that no source CSVs, PBIX connection metadata, PDF exports, PHI, credentials, or private account details are committed.
 3. Re-run the generator/validator in a clean environment whenever data or transformation logic changes.
 4. Monitor GitHub file sizes and repository footprint.

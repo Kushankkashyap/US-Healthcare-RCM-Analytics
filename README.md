@@ -79,13 +79,14 @@ Database: `US_HEALTHCARE_DW`
 | STAGING | `STG_CLAIMS`, `STG_DENIALS`, `STG_APPEALS`, `STG_AR_SNAPSHOTS` |
 | ANALYTICS | `VW_PAYER_PERFORMANCE`, `VW_DENIAL_SUMMARY`, ranking and KPI queries |
 
-Five scripts are included under `03_Snowflake_SQL/`:
+Six scripts are included under `03_Snowflake_SQL/`:
 
 1. `01_setup_environment.sql` — database, schemas, named stage, CSV file format, and warehouse configuration.
 2. `02_raw_tables_ddl.sql` — RAW table definitions.
 3. `03_load_raw_data.sql` — 33 `COPY INTO` statements and load reconciliation.
-4. `04_staging_views.sql` — four standardized staging views.
-5. `05_analytics_and_kpis.sql` — payer performance, denial summary, rankings, and KPI checks.
+4. `04_staging_views.sql` — four standardized staging views (updated `STG_CLAIMS` with `COPY GRANTS` and write-off columns).
+5. `05_analytics_and_kpis.sql` — payer performance, denial summary, rankings, KPI checks, monthly `LAG()` trend (Q5), and payer share window query (Q6).
+6. `06_refinement_validation.sql` — refinement validation evidence (`STG_CLAIMS` `COPY GRANTS` DDL, write-off checks, and Q05/Q06 test queries).
 
 The author has run the Snowflake scripts in the working environment and imported the resulting Snowflake objects into Power BI (12 visible Snowflake model objects). See the [Snowflake load guide](04_Documentation/SNOWFLAKE_LOAD_GUIDE.md).
 
@@ -116,27 +117,27 @@ The notebooks are saved with executed cells and outputs. The [Python walkthrough
 The final report contains four pages:
 
 1. **Executive Overview** — claims, billed charges, net collections, collection rate, clean claim rate, initial denial rate, monthly billed vs. collections, payer denial rates, AR aging, and top denial codes.
-2. **Denial Management** — initial/final denial rates, denied dollars, preventable denials, appeals, payer and specialty analysis.
-3. **Collections & Payments** — collections by payer and specialty, monthly billed vs. collected, and average days to pay.
-4. **AR Aging Analysis** — latest snapshot AR, 120+ day AR, insurance vs. patient AR trend, payer/specialty distribution, and aging buckets.
+2. **Denial Management** — initial/final denial rates, denied dollars, preventable denials (`96.40%` synthetic assumption), appeals, monthly trend (with maturing-cohort note), **Initial Denied Dollars by Payer & Denial Code matrix**, specialty analysis, and top denial codes.
+3. **Collections & Payments** — claims, billed, net collections, collection rate, **avg days to pay** (*first submission to first insurance payment, excl. Self-Pay*), **Total Write-offs (`$7.11M`)**, collections by payer/specialty, and monthly billed vs. collected.
+4. **AR Aging Analysis** — latest snapshot AR, 120+ day AR, avg days to pay, net collection rate, appeals filed, **`% AR 120+` (`76.0%`)**, insurance vs. patient AR trend, payer/specialty distribution, and aging buckets.
 
-The report uses Year, Payer, and Specialty slicers. The Year slicer represents **service period**; the latest AR snapshot remains a separate point-in-time measure at 31 March 2026. Four rendered page previews are included under `powerbi/screenshots/`. The PBIX remains local pending a separate binary-file and connection-metadata review. See the [Power BI report notes](04_Documentation/POWER_BI_REPORT.md).
+The report uses Year, Payer, and Specialty slicers. The Year slicer represents **service period**; the latest AR snapshot remains a separate point-in-time measure at 31 March 2026. The semantic model's `_Measures` table holds **18 measures** (14 original + `Denial Write-offs`, `Patient Write-offs`, `Total Write-offs`, and `% AR 120+`). Versioned final page previews are stored under `powerbi/screenshots/final_2026-12-30/` (legacy previews are preserved untouched under `powerbi/screenshots/`). The PBIX and PDF exports remain local. See the [Power BI report notes](04_Documentation/POWER_BI_REPORT.md).
 
 ## Power BI dashboard previews
 
-The final four-page report is shown below. These page previews are rendered from the reviewed PDF export; the interactive PBIX remains local.
+The final four-page report (rendered from `US_Healthcare_RCM_Analytics_Final.pdf`) is shown below. Note: on Page 2, the interactive Payer × Denial Code matrix scrolls horizontally and vertically inside Power BI Desktop, so some payers and denial codes (including `CO-4`, `CO-50`, and `CO-97`) are clipped in the static PDF/JPG export.
 
 ### Executive Overview
-![Executive Overview](powerbi/screenshots/01_executive_overview.jpg)
+![Executive Overview](powerbi/screenshots/final_2026-12-30/01_executive_overview.jpg)
 
 ### Denial Management
-![Denial Management](powerbi/screenshots/02_denial_management.jpg)
+![Denial Management](powerbi/screenshots/final_2026-12-30/02_denial_management.jpg)
 
 ### Collections & Payments
-![Collections and Payments](powerbi/screenshots/03_collections_payments.jpg)
+![Collections and Payments](powerbi/screenshots/final_2026-12-30/03_collections_payments.jpg)
 
 ### AR Aging Analysis
-![AR Aging Analysis](powerbi/screenshots/04_ar_aging.jpg)
+![AR Aging Analysis](powerbi/screenshots/final_2026-12-30/04_ar_aging.jpg)
 
 ## Python EDA visual outputs
 
@@ -159,12 +160,36 @@ The EDA notebook generates five portfolio charts:
 | Allowed amount | $30,349,570.65 |
 | Net collections | $28,832,824.21 |
 | Net collection rate | 75.14% |
+| Total write-offs | $7,107,469.98 |
+| ↳ Denial write-offs (billed value) | $5,884,134.86 |
+| ↳ Patient write-offs | $1,223,335.12 |
 | Clean claim rate | 73.71% |
 | Initial denial rate | 15.24% |
 | Final denial rate | 6.91% |
 | Appeal success rate | 29.27% |
 | Positive AR snapshot (31 Mar 2026) | $2,433,159.01 |
-| AR aged 120+ days | $1,848,062.51 |
+| AR aged 120+ days | $1,848,062.51 (76.0%) |
+
+### Financial waterfall (`fact_claims`)
+
+| Step | Amount (USD) | % of Collectible |
+|---|---:|---:|
+| Billed charges | $81,300,483.01 | — |
+| Less: Contractual adjustments *(incl. $1,242,625.10 Self-Pay Discount)* | −$42,781,028.30 | — |
+| Less: Other adjustments *(Sequestration)* | −$146,154.19 | — |
+| **Collectible charges** | **$38,373,300.52** | **100.00%** |
+| Net collections *(to date)* | $28,832,824.21 | 75.14% |
+| Total write-offs *($5,884,134.86 denial + $1,223,335.12 patient)* | $7,107,469.98 | 18.52% |
+| Open AR *(claim-level cut-off)* | $2,433,006.33 | 6.34% |
+
+*(Note: Revenue leakage values written-off denials at **expected allowed value** of `$2,363,078.47`, whereas claim-level `denial_writeoff_amount` of `$5,884,134.86` uses **billed value**.)*
+
+### Key findings & actions (synthetic dataset)
+
+- **Write-offs explain most of the collectible gap:** Out of `$38.37M` collectible, **`75.14%`** was collected, **`18.52%` (`$7.11M`)** was written off (primarily denial write-offs), and **`6.34%` (`$2.43M`)** remained open in AR.
+- **Medical necessity (`CO-50`) and prior auth (`CO-197`) dominate initial denials:** Together they account for the majority of the `$12.95M` initial denied dollars; tightening pre-bill medical-necessity edits and prior-auth checks offers the highest modeled recovery lever.
+- **Aging concentration reflects run-out effects:** **`76.0%` (`$1.85M`)** of the `2026-03-31` positive AR snapshot sits in `120+ Days` because service activity stopped on 31 December 2025. Recent service months are still maturing, so late dips in final denial rates are not proof of improvement.
+- **Payer timing & denial spread:** `Medicaid Managed Care Plan A (Simulated)` shows the slowest payment cycle (`36` avg days from first submission to first insurance payment) vs. `Medicare Part B (Simulated)` (`19` days), highlighting payer-specific follow-up priorities.
 
 **KPI interpretation:** Net Collection Rate is `Net Collections / Collectible Charges`, where collectible charges equal billed charges less contractual and other adjustments. It is not net collections divided by gross billed charges. The rate includes open AR in the denominator and is a to-date measure.
 
@@ -258,8 +283,8 @@ See the [SQL Server guide](04_Documentation/SQL_SERVER_GUIDE.md) and [SQL Server
 - [x] SQL Server database and 33-table CSV load runtime verified
 - [ ] Complete remaining 46 of 67 nonclustered indexes when adequate memory is available
 - [x] Four-page Power BI report built and visually reviewed
-- [x] Dashboard screenshots and Python EDA chart previews published
-- [x] Fresh repository created with a clean history (GitHub noreply author); legacy repository retained separately as a `PRIVATE`, `ARCHIVED` backup
-- [x] Public release completed (repository is live and public)
+- [x] Versioned final dashboard screenshots (`powerbi/screenshots/final_2026-12-30/`) and Python EDA chart previews published
+- [x] Fresh repository created with a clean Git history (GitHub `noreply` author); legacy repository retained separately as a `PRIVATE`, `ARCHIVED` backup
+- [x] Public release live at `github.com/Kushankkashyap/US-Healthcare-RCM-Analytics`
 
 > This curated source release is **publicly published** with a clean Git history. The legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a **private, archived** backup. See the [project status](docs/PROJECT_STATUS.md) and [data publishing policy](docs/DATA_POLICY.md). Raw CSVs, the Python virtual environment, PBIX, PDF exports, and machine-specific helper artifacts remain excluded from the repository.
