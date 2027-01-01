@@ -288,3 +288,11 @@ See the [SQL Server guide](04_Documentation/SQL_SERVER_GUIDE.md) and [SQL Server
 - [x] Public release live at `github.com/Kushankkashyap/US-Healthcare-RCM-Analytics`
 
 > This curated source release is **publicly published** with a clean Git history. The legacy repository (`US-Healthcare-RCM-Analytics-Archive`) is retained separately as a **private, archived** backup. See the [project status](docs/PROJECT_STATUS.md) and [data publishing policy](docs/DATA_POLICY.md). Raw CSVs, the Python virtual environment, PBIX, PDF exports, and machine-specific helper artifacts remain excluded from the repository.
+
+---
+
+## Author
+
+**Kushank Kashyap** — Data Analyst · Business Analyst · BI Analyst
+
+[Portfolio](https://kushankkashyap.github.io/) · [LinkedIn](https://www.linkedin.com/in/kushankkashyap/) · [GitHub](https://github.com/Kushankkashyap)
