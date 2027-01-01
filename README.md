@@ -88,7 +88,7 @@ Six scripts are included under `03_Snowflake_SQL/`:
 5. `05_analytics_and_kpis.sql` — payer performance, denial summary, rankings, KPI checks, monthly `LAG()` trend (Q5), and payer share window query (Q6).
 6. `06_refinement_validation.sql` — refinement validation evidence (`STG_CLAIMS` `COPY GRANTS` DDL, write-off checks, and Q05/Q06 test queries).
 
-The author has run the Snowflake scripts in the working environment and imported the resulting Snowflake objects into Power BI (12 visible Snowflake model objects). See the [Snowflake load guide](04_Documentation/SNOWFLAKE_LOAD_GUIDE.md).
+The Snowflake scripts were executed in the working environment and the resulting Snowflake objects were imported into Power BI (12 visible Snowflake model objects). See the [Snowflake load guide](04_Documentation/SNOWFLAKE_LOAD_GUIDE.md).
 
 **Environment and load prerequisites:**
 - **Warehouse:** `COMPUTE_WH` (`XSMALL`, auto-suspend/auto-resume; must exist before running `01_setup_environment.sql`).
