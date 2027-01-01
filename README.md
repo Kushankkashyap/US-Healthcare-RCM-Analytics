@@ -2,7 +2,7 @@
 
 An end-to-end synthetic US Healthcare Revenue Cycle Management (RCM) analytics project. It follows the revenue cycle from patient encounter and claim creation through payer adjudication, denials, remittances, payment allocation, appeals, and accounts receivable (AR).
 
-> **Data disclaimer:** All records are synthetic/simulated. No real patient, provider, payer, or protected health information (PHI) is used. Payer names are suffixed with `(Simulated)`. Rates, payer behavior, and operational timings are modeling assumptions—not industry benchmarks.
+> **Data disclaimer:** All records are synthetic/simulated. No real patient, provider, payer, or protected health information (PHI) is used. Payer names are suffixed with `(Simulated)`. Rates, payer behavior, and operational timings are modeling assumptions, not industry benchmarks.
 
 ## Project at a glance
 
@@ -81,12 +81,12 @@ Database: `US_HEALTHCARE_DW`
 
 Six scripts are included under `03_Snowflake_SQL/`:
 
-1. `01_setup_environment.sql` — database, schemas, named stage, CSV file format, and warehouse configuration.
-2. `02_raw_tables_ddl.sql` — RAW table definitions.
-3. `03_load_raw_data.sql` — 33 `COPY INTO` statements and load reconciliation.
-4. `04_staging_views.sql` — four standardized staging views (updated `STG_CLAIMS` with `COPY GRANTS` and write-off columns).
-5. `05_analytics_and_kpis.sql` — payer performance, denial summary, rankings, KPI checks, monthly `LAG()` trend (Q5), and payer share window query (Q6).
-6. `06_refinement_validation.sql` — refinement validation evidence (`STG_CLAIMS` `COPY GRANTS` DDL, write-off checks, and Q05/Q06 test queries).
+1. `01_setup_environment.sql`: database, schemas, named stage, CSV file format, and warehouse configuration.
+2. `02_raw_tables_ddl.sql`: RAW table definitions.
+3. `03_load_raw_data.sql`: 33 `COPY INTO` statements and load reconciliation.
+4. `04_staging_views.sql`: four standardized staging views (updated `STG_CLAIMS` with `COPY GRANTS` and write-off columns).
+5. `05_analytics_and_kpis.sql`: payer performance, denial summary, rankings, KPI checks, monthly `LAG()` trend (Q5), and payer share window query (Q6).
+6. `06_refinement_validation.sql`: refinement validation evidence (`STG_CLAIMS` `COPY GRANTS` DDL, write-off checks, and Q05/Q06 test queries).
 
 The Snowflake scripts were executed in the working environment and the resulting Snowflake objects were imported into Power BI (12 visible Snowflake model objects). See the [Snowflake load guide](04_Documentation/SNOWFLAKE_LOAD_GUIDE.md).
 
@@ -116,10 +116,10 @@ The notebooks are saved with executed cells and outputs. The [Python walkthrough
 
 The final report contains four pages:
 
-1. **Executive Overview** — claims, billed charges, net collections, collection rate, clean claim rate, initial denial rate, monthly billed vs. collections, payer denial rates, AR aging, and top denial codes.
-2. **Denial Management** — initial/final denial rates, denied dollars, preventable denials (`96.40%` synthetic assumption), appeals, monthly trend (with maturing-cohort note), **Initial Denied Dollars by Payer & Denial Code matrix**, specialty analysis, and top denial codes.
-3. **Collections & Payments** — claims, billed, net collections, collection rate, **avg days to pay** (*first submission to first insurance payment, excl. Self-Pay*), **Total Write-offs (`$7.11M`)**, collections by payer/specialty, and monthly billed vs. collected.
-4. **AR Aging Analysis** — latest snapshot AR, 120+ day AR, avg days to pay, net collection rate, appeals filed, **`% AR 120+` (`76.0%`)**, insurance vs. patient AR trend, payer/specialty distribution, and aging buckets.
+1. **Executive Overview**: claims, billed charges, net collections, collection rate, clean claim rate, initial denial rate, monthly billed vs. collections, payer denial rates, AR aging, and top denial codes.
+2. **Denial Management**: initial/final denial rates, denied dollars, preventable denials (`96.40%` synthetic assumption), appeals, monthly trend (with maturing-cohort note), **Initial Denied Dollars by Payer & Denial Code matrix**, specialty analysis, and top denial codes.
+3. **Collections & Payments**: claims, billed, net collections, collection rate, **avg days to pay** (*first submission to first insurance payment, excl. Self-Pay*), **Total Write-offs (`$7.11M`)**, collections by payer/specialty, and monthly billed vs. collected.
+4. **AR Aging Analysis**: latest snapshot AR, 120+ day AR, avg days to pay, net collection rate, appeals filed, **`% AR 120+` (`76.0%`)**, insurance vs. patient AR trend, payer/specialty distribution, and aging buckets.
 
 The report uses Year, Payer, and Specialty slicers. The Year slicer represents **service period**; the latest AR snapshot remains a separate point-in-time measure at 31 March 2026. The semantic model's `_Measures` table holds **18 measures** (14 original + `Denial Write-offs`, `Patient Write-offs`, `Total Write-offs`, and `% AR 120+`). Versioned final page previews are stored under `powerbi/screenshots/final_2026-12-30/` (legacy previews are preserved untouched under `powerbi/screenshots/`). The PBIX and PDF exports remain local. See the [Power BI report notes](04_Documentation/POWER_BI_REPORT.md).
 
@@ -174,9 +174,9 @@ The EDA notebook generates five portfolio charts:
 
 | Step | Amount (USD) | % of Collectible |
 |---|---:|---:|
-| Billed charges | $81,300,483.01 | — |
-| Less: Contractual adjustments *(incl. $1,242,625.10 Self-Pay Discount)* | −$42,781,028.30 | — |
-| Less: Other adjustments *(Sequestration)* | −$146,154.19 | — |
+| Billed charges | $81,300,483.01 | - |
+| Less: Contractual adjustments *(incl. $1,242,625.10 Self-Pay Discount)* | −$42,781,028.30 | - |
+| Less: Other adjustments *(Sequestration)* | −$146,154.19 | - |
 | **Collectible charges** | **$38,373,300.52** | **100.00%** |
 | Net collections *(to date)* | $28,832,824.21 | 75.14% |
 | Total write-offs *($5,884,134.86 denial + $1,223,335.12 patient)* | $7,107,469.98 | 18.52% |
@@ -199,7 +199,7 @@ The EDA notebook generates five portfolio charts:
 
 ## Validation evidence
 
-The independent validator reads the CSV files—not generator state—and the saved validation reports document:
+The independent validator reads the CSV files (not generator state), and the saved validation reports document:
 
 - 33/33 business-table row counts matched the manifest.
 - 372/372 data-quality checks passed.
